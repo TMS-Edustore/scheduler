@@ -1,0 +1,298 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+  <h2>⚙ Settings</h2>
+  <p>Configure your school structure, periods, subjects, and teachers. All changes are saved automatically.</p>
+</div>
+
+<div class="tabs">
+  <button class="tab-btn active" data-tab="general">General</button>
+  <button class="tab-btn" data-tab="classes">Classes & Arms</button>
+  <button class="tab-btn" data-tab="periods">Periods</button>
+  <button class="tab-btn" data-tab="subjects">Subjects</button>
+  <button class="tab-btn" data-tab="teachers">Teachers</button>
+</div>
+
+<!-- ── GENERAL ───────────────────────────────────────────────────────────── -->
+<div id="tab-general" class="tab-panel active card">
+  <h3>General Settings</h3>
+  <div class="form-row">
+    <label>School Name</label>
+    <input type="text" id="school_name" class="form-control" value="{{ settings.general.school_name }}">
+  </div>
+  <div class="form-row">
+    <label>Morning Cutoff Period <span class="hint">(periods ≤ this number are "morning")</span></label>
+    <input type="number" id="morning_cutoff" class="form-control" min="1" max="12"
+           value="{{ settings.general.morning_cutoff_period }}">
+  </div>
+  <div class="form-row">
+    <label>School Days</label>
+    <div class="checkbox-group" id="days-group">
+      {% for day in ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"] %}
+      <label class="cb-label">
+        <input type="checkbox" value="{{ day }}"
+               {% if day in settings.general.days %}checked{% endif %}>
+        {{ day }}
+      </label>
+      {% endfor %}
+    </div>
+  </div>
+  <button class="btn btn-primary" onclick="saveGeneral()">Save General Settings</button>
+  <span class="save-msg" id="general-msg"></span>
+</div>
+
+<!-- ── CLASSES ───────────────────────────────────────────────────────────── -->
+<div id="tab-classes" class="tab-panel card" style="display:none">
+  <h3>Classes & Arms</h3>
+  <p class="hint">Define each year level and the arms (sections) within it.</p>
+  <div id="classes-list"></div>
+  <button class="btn btn-outline" onclick="addClass()">+ Add Class Level</button>
+  <button class="btn btn-primary" onclick="saveClasses()" style="margin-left:1rem">Save Classes</button>
+  <span class="save-msg" id="classes-msg"></span>
+</div>
+
+<!-- ── PERIODS ───────────────────────────────────────────────────────────── -->
+<div id="tab-periods" class="tab-panel card" style="display:none">
+  <h3>Daily Periods</h3>
+  <div class="form-row">
+    <label>Number of Periods per Day</label>
+    <input type="number" id="period_count" class="form-control" min="1" max="16"
+           value="{{ settings.periods.count }}" onchange="rebuildPeriods()">
+  </div>
+  <div class="form-row">
+    <label>Break After Period(s) <span class="hint">(e.g. 2,4 means breaks after period 2 and 4)</span></label>
+    <input type="text" id="break_after" class="form-control"
+           value="{{ settings.periods.break_after | join(',') }}"
+           placeholder="2,4">
+  </div>
+  <div class="form-row">
+    <label>Period Labels</label>
+    <div id="period-labels-list"></div>
+  </div>
+  <button class="btn btn-primary" onclick="savePeriods()">Save Periods</button>
+  <span class="save-msg" id="periods-msg"></span>
+</div>
+
+<!-- ── SUBJECTS ──────────────────────────────────────────────────────────── -->
+<div id="tab-subjects" class="tab-panel card" style="display:none">
+  <h3>Subjects</h3>
+  <p class="hint">Set default double-period and time preferences per subject.</p>
+  <div id="subjects-list"></div>
+  <button class="btn btn-outline" onclick="addSubject()">+ Add Subject</button>
+  <button class="btn btn-primary" onclick="saveSubjects()" style="margin-left:1rem">Save Subjects</button>
+  <span class="save-msg" id="subjects-msg"></span>
+</div>
+
+<!-- ── TEACHERS ──────────────────────────────────────────────────────────── -->
+<div id="tab-teachers" class="tab-panel card" style="display:none">
+  <h3>Teachers</h3>
+  <p class="hint">Add teachers and mark any periods they are unavailable.</p>
+  <div id="teachers-list"></div>
+  <button class="btn btn-outline" onclick="addTeacher()">+ Add Teacher</button>
+  <button class="btn btn-primary" onclick="saveTeachers()" style="margin-left:1rem">Save Teachers</button>
+  <span class="save-msg" id="teachers-msg"></span>
+</div>
+
+{% endblock %}
+{% block scripts %}
+<script>
+const SETTINGS = {{ settings | tojson }};
+
+// ── Tab switching ───────────────────────────────────────────────────────────
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.style.display = 'none');
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).style.display = '';
+  });
+});
+
+// ── Helpers ─────────────────────────────────────────────────────────────────
+function showMsg(id, text, ok=true) {
+  const el = document.getElementById(id);
+  el.textContent = text;
+  el.style.color = ok ? '#27ae60' : '#e74c3c';
+  setTimeout(() => el.textContent = '', 3000);
+}
+
+async function post(url, data) {
+  const r = await fetch(url, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)});
+  return r.json();
+}
+
+// ── GENERAL ──────────────────────────────────────────────────────────────────
+async function saveGeneral() {
+  const days = [...document.querySelectorAll('#days-group input:checked')].map(i => i.value);
+  const data = {
+    school_name: document.getElementById('school_name').value,
+    morning_cutoff_period: parseInt(document.getElementById('morning_cutoff').value),
+    days
+  };
+  const r = await post('/api/settings/general', data);
+  showMsg('general-msg', r.ok ? '✓ Saved' : '✗ Error');
+}
+
+// ── CLASSES ───────────────────────────────────────────────────────────────────
+let classes = JSON.parse(JSON.stringify(SETTINGS.classes || []));
+
+function renderClasses() {
+  const el = document.getElementById('classes-list');
+  el.innerHTML = '';
+  classes.forEach((cls, i) => {
+    const div = document.createElement('div');
+    div.className = 'class-row';
+    div.innerHTML = `
+      <div class="class-row-inner">
+        <input class="form-control cls-level" placeholder="Level e.g. JSS1" value="${cls.level}"
+               oninput="classes[${i}].level=this.value">
+        <span class="label-sm">Arms:</span>
+        <input class="form-control cls-arms" placeholder="A,B,C" value="${(cls.arms||[]).join(',')}"
+               oninput="classes[${i}].arms=this.value.split(',').map(a=>a.trim().toUpperCase()).filter(Boolean)">
+        <button class="btn-icon" onclick="classes.splice(${i},1);renderClasses()" title="Remove">🗑</button>
+      </div>`;
+    el.appendChild(div);
+  });
+}
+
+function addClass() { classes.push({level:'', arms:[]}); renderClasses(); }
+
+async function saveClasses() {
+  const r = await post('/api/settings/classes', classes);
+  showMsg('classes-msg', r.ok ? '✓ Saved' : '✗ Error');
+}
+
+renderClasses();
+
+// ── PERIODS ───────────────────────────────────────────────────────────────────
+let periodLabels = [...(SETTINGS.periods.labels || [])];
+
+function rebuildPeriods() {
+  const n = parseInt(document.getElementById('period_count').value) || 8;
+  while (periodLabels.length < n) periodLabels.push(`Period ${periodLabels.length+1}`);
+  periodLabels = periodLabels.slice(0, n);
+  renderPeriodLabels();
+}
+
+function renderPeriodLabels() {
+  const el = document.getElementById('period-labels-list');
+  el.innerHTML = '';
+  periodLabels.forEach((lbl, i) => {
+    const inp = document.createElement('input');
+    inp.className = 'form-control period-label-inp';
+    inp.value = lbl;
+    inp.oninput = () => periodLabels[i] = inp.value;
+    el.appendChild(inp);
+  });
+}
+
+async function savePeriods() {
+  const brk = document.getElementById('break_after').value
+                .split(',').map(v => parseInt(v.trim())).filter(Boolean);
+  const data = {
+    count: parseInt(document.getElementById('period_count').value),
+    labels: periodLabels,
+    break_after: brk
+  };
+  const r = await post('/api/settings/periods', data);
+  showMsg('periods-msg', r.ok ? '✓ Saved' : '✗ Error');
+}
+
+renderPeriodLabels();
+
+// ── SUBJECTS ──────────────────────────────────────────────────────────────────
+let subjects = JSON.parse(JSON.stringify(SETTINGS.subjects || []));
+
+function renderSubjects() {
+  const el = document.getElementById('subjects-list');
+  el.innerHTML = '';
+  subjects.forEach((s, i) => {
+    const div = document.createElement('div');
+    div.className = 'subj-row';
+    div.innerHTML = `
+      <input class="form-control" placeholder="Subject name" value="${s.name}"
+             oninput="subjects[${i}].name=this.value" style="width:200px">
+      <label class="cb-label">
+        <input type="checkbox" ${s.double_period?'checked':''} onchange="subjects[${i}].double_period=this.checked">
+        Double period
+      </label>
+      <select class="form-control sel-sm" onchange="subjects[${i}].time_preference=this.value">
+        ${['Any','Morning','Afternoon'].map(v=>`<option ${s.time_preference===v?'selected':''}>${v}</option>`).join('')}
+      </select>
+      <button class="btn-icon" onclick="subjects.splice(${i},1);renderSubjects()" title="Remove">🗑</button>`;
+    el.appendChild(div);
+  });
+}
+
+function addSubject() { subjects.push({name:'',double_period:false,time_preference:'Any'}); renderSubjects(); }
+
+async function saveSubjects() {
+  const r = await post('/api/settings/subjects', subjects);
+  showMsg('subjects-msg', r.ok ? '✓ Saved' : '✗ Error');
+}
+
+renderSubjects();
+
+// ── TEACHERS ──────────────────────────────────────────────────────────────────
+let teachers = JSON.parse(JSON.stringify(SETTINGS.teachers || []));
+
+function renderTeachers() {
+  const el = document.getElementById('teachers-list');
+  el.innerHTML = '';
+  const days = SETTINGS.general.days;
+  const n    = SETTINGS.periods.count;
+
+  teachers.forEach((t, i) => {
+    const div = document.createElement('div');
+    div.className = 'teacher-row card-inner';
+    const unavailStr = JSON.stringify(t.unavailable || {});
+
+    div.innerHTML = `
+      <div class="teacher-header">
+        <input class="form-control" placeholder="Teacher ID e.g. T01" value="${t.id||''}"
+               oninput="teachers[${i}].id=this.value" style="width:100px">
+        <input class="form-control" placeholder="Full Name" value="${t.name||''}"
+               oninput="teachers[${i}].name=this.value">
+        <button class="btn-icon" onclick="teachers.splice(${i},1);renderTeachers()" title="Remove">🗑</button>
+      </div>
+      <details>
+        <summary class="hint-link">Set unavailability</summary>
+        <div class="unavail-grid" id="unavail-${i}">
+          ${days.map(day => `
+            <div class="unavail-day">
+              <strong>${day}</strong>
+              <div class="period-checks">
+                ${[...Array(n)].map((_,p) => {
+                  const pn = p+1;
+                  const checked = (t.unavailable||{})[day]?.includes(pn) ? 'checked' : '';
+                  return `<label class="cb-sm"><input type="checkbox" ${checked}
+                    onchange="toggleUnavail(${i},'${day}',${pn},this.checked)"> P${pn}</label>`;
+                }).join('')}
+              </div>
+            </div>`).join('')}
+        </div>
+      </details>`;
+    el.appendChild(div);
+  });
+}
+
+function toggleUnavail(ti, day, period, checked) {
+  if (!teachers[ti].unavailable) teachers[ti].unavailable = {};
+  if (!teachers[ti].unavailable[day]) teachers[ti].unavailable[day] = [];
+  if (checked) {
+    teachers[ti].unavailable[day].push(period);
+  } else {
+    teachers[ti].unavailable[day] = teachers[ti].unavailable[day].filter(p => p !== period);
+  }
+}
+
+function addTeacher() { teachers.push({id:'',name:'',unavailable:{}}); renderTeachers(); }
+
+async function saveTeachers() {
+  const r = await post('/api/settings/teachers', teachers);
+  showMsg('teachers-msg', r.ok ? '✓ Saved' : '✗ Error');
+}
+
+renderTeachers();
+</script>
+{% endblock %}

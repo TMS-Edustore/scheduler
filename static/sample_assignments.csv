@@ -1,0 +1,11 @@
+teacher_id,teacher_name,subject,class,arm,periods_per_week,double_period,time_preference
+T01,Mr Ade,Mathematics,JSS1,A,5,no,Morning
+T01,Mr Ade,Mathematics,JSS1,B,5,no,Morning
+T02,Mrs Bello,English Language,JSS1,,4,no,Any
+T03,Mr Chukwu,Basic Science,JSS1,A,3,yes,Afternoon
+T03,Mr Chukwu,Basic Science,JSS1,B,3,yes,Afternoon
+T04,Miss Danjuma,Social Studies,JSS2,A,3,no,Any
+T05,Mr Emeka,Mathematics,JSS2,,5,no,Morning
+T06,Mrs Farida,English Language,JSS2,,4,no,Any
+T07,Mr Garba,Agricultural Science,JSS1,,2,no,Afternoon
+T08,Mrs Hassan,French,JSS2,A,2,no,Any

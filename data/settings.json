@@ -1,0 +1,572 @@
+{
+  "general": {
+    "school_name": "SACRED HEARTH CATHOLIC COLLEGE",
+    "morning_cutoff_period": 4,
+    "days": [
+      "Monday",
+      "Tuesday",
+      "Wednesday",
+      "Thursday",
+      "Friday"
+    ]
+  },
+  "periods": {
+    "count": 8,
+    "labels": [
+      "Period 1",
+      "Period 2",
+      "Period 3",
+      "Period 4",
+      "Period 5",
+      "Period 6",
+      "Period 7",
+      "Period 8"
+    ],
+    "timing_mode": "duration",
+    "duration_config": {
+      "default_start_time": "08:00",
+      "period_duration_mins": 40,
+      "day_overrides": {},
+      "breaks": [
+        {
+          "after_period": 4,
+          "duration_mins": 15,
+          "label": "SHORT BREAK"
+        },
+        {
+          "after_period": 6,
+          "duration_mins": 30,
+          "label": "LONG BREAK"
+        }
+      ]
+    },
+    "bell_config": {
+      "Friday": [
+        {
+          "end": "",
+          "number": 1,
+          "start": "",
+          "type": "period"
+        },
+        {
+          "end": "",
+          "number": 2,
+          "start": "",
+          "type": "period"
+        },
+        {
+          "end": "",
+          "number": 3,
+          "start": "",
+          "type": "period"
+        },
+        {
+          "end": "",
+          "number": 4,
+          "start": "",
+          "type": "period"
+        },
+        {
+          "end": "",
+          "number": 5,
+          "start": "",
+          "type": "period"
+        },
+        {
+          "end": "",
+          "number": 6,
+          "start": "",
+          "type": "period"
+        },
+        {
+          "end": "",
+          "number": 7,
+          "start": "",
+          "type": "period"
+        },
+        {
+          "end": "",
+          "number": 8,
+          "start": "",
+          "type": "period"
+        }
+      ],
+      "Monday": [
+        {
+          "end": "",
+          "number": 1,
+          "start": "",
+          "type": "period"
+        },
+        {
+          "end": "",
+          "number": 2,
+          "start": "",
+          "type": "period"
+        },
+        {
+          "end": "",
+          "number": 3,
+          "start": "",
+          "type": "period"
+        },
+        {
+          "end": "",
+          "number": 4,
+          "start": "",
+          "type": "period"
+        },
+        {
+          "end": "",
+          "number": 5,
+          "start": "",
+          "type": "period"
+        },
+        {
+          "end": "",
+          "number": 6,
+          "start": "",
+          "type": "period"
+        },
+        {
+          "end": "",
+          "number": 7,
+          "start": "",
+          "type": "period"
+        },
+        {
+          "end": "",
+          "number": 8,
+          "start": "",
+          "type": "period"
+        }
+      ],
+      "Saturday": [
+        {
+          "end": "",
+          "number": 1,
+          "start": "",
+          "type": "period"
+        },
+        {
+          "end": "",
+          "number": 2,
+          "start": "",
+          "type": "period"
+        },
+        {
+          "end": "",
+          "number": 3,
+          "start": "",
+          "type": "period"
+        },
+        {
+          "end": "",
+          "number": 4,
+          "start": "",
+          "type": "period"
+        },
+        {
+          "end": "",
+          "number": 5,
+          "start": "",
+          "type": "period"
+        },
+        {
+          "end": "",
+          "number": 6,
+          "start": "",
+          "type": "period"
+        },
+        {
+          "end": "",
+          "number": 7,
+          "start": "",
+          "type": "period"
+        },
+        {
+          "end": "",
+          "number": 8,
+          "start": "",
+          "type": "period"
+        }
+      ],
+      "Thursday": [
+        {
+          "end": "",
+          "number": 1,
+          "start": "",
+          "type": "period"
+        },
+        {
+          "end": "",
+          "number": 2,
+          "start": "",
+          "type": "period"
+        },
+        {
+          "end": "",
+          "number": 3,
+          "start": "",
+          "type": "period"
+        },
+        {
+          "end": "",
+          "number": 4,
+          "start": "",
+          "type": "period"
+        },
+        {
+          "end": "",
+          "number": 5,
+          "start": "",
+          "type": "period"
+        },
+        {
+          "end": "",
+          "number": 6,
+          "start": "",
+          "type": "period"
+        },
+        {
+          "end": "",
+          "number": 7,
+          "start": "",
+          "type": "period"
+        },
+        {
+          "end": "",
+          "number": 8,
+          "start": "",
+          "type": "period"
+        }
+      ],
+      "Tuesday": [
+        {
+          "end": "",
+          "number": 1,
+          "start": "",
+          "type": "period"
+        },
+        {
+          "end": "",
+          "number": 2,
+          "start": "",
+          "type": "period"
+        },
+        {
+          "end": "",
+          "number": 3,
+          "start": "",
+          "type": "period"
+        },
+        {
+          "end": "",
+          "number": 4,
+          "start": "",
+          "type": "period"
+        },
+        {
+          "end": "",
+          "number": 5,
+          "start": "",
+          "type": "period"
+        },
+        {
+          "end": "",
+          "number": 6,
+          "start": "",
+          "type": "period"
+        },
+        {
+          "end": "",
+          "number": 7,
+          "start": "",
+          "type": "period"
+        },
+        {
+          "end": "",
+          "number": 8,
+          "start": "",
+          "type": "period"
+        }
+      ],
+      "Wednesday": [
+        {
+          "end": "",
+          "number": 1,
+          "start": "",
+          "type": "period"
+        },
+        {
+          "end": "",
+          "number": 2,
+          "start": "",
+          "type": "period"
+        },
+        {
+          "end": "",
+          "number": 3,
+          "start": "",
+          "type": "period"
+        },
+        {
+          "end": "",
+          "number": 4,
+          "start": "",
+          "type": "period"
+        },
+        {
+          "end": "",
+          "number": 5,
+          "start": "",
+          "type": "period"
+        },
+        {
+          "end": "",
+          "number": 6,
+          "start": "",
+          "type": "period"
+        },
+        {
+          "end": "",
+          "number": 7,
+          "start": "",
+          "type": "period"
+        },
+        {
+          "end": "",
+          "number": 8,
+          "start": "",
+          "type": "period"
+        }
+      ]
+    }
+  },
+  "classes": [
+    {
+      "arms": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "level": "JSS1"
+    },
+    {
+      "arms": [
+        "A",
+        "B",
+        "C"
+      ],
+      "level": "JSS2"
+    },
+    {
+      "arms": [
+        "A",
+        "B",
+        "C"
+      ],
+      "level": "JSS3"
+    },
+    {
+      "arms": [
+        "A",
+        "B",
+        "C"
+      ],
+      "level": "SS1"
+    },
+    {
+      "arms": [
+        "A",
+        "B",
+        "C"
+      ],
+      "level": "SS2"
+    },
+    {
+      "arms": [
+        "A",
+        "B"
+      ],
+      "level": "SS3"
+    }
+  ],
+  "subjects": [
+    {
+      "double_period": true,
+      "name": "MATHS",
+      "time_preference": "Morning"
+    },
+    {
+      "double_period": false,
+      "name": "PHY",
+      "time_preference": "Morning"
+    },
+    {
+      "double_period": false,
+      "name": "CHEM",
+      "time_preference": "Any"
+    },
+    {
+      "double_period": false,
+      "name": "BIO",
+      "time_preference": "Any"
+    },
+    {
+      "double_period": false,
+      "name": "AGRIC",
+      "time_preference": "Any"
+    },
+    {
+      "double_period": false,
+      "name": "COMM",
+      "time_preference": "Any"
+    },
+    {
+      "double_period": true,
+      "name": "ECO",
+      "time_preference": "Any"
+    },
+    {
+      "double_period": false,
+      "name": "FOOD & NUT",
+      "time_preference": "Any"
+    },
+    {
+      "double_period": false,
+      "name": "BSC",
+      "time_preference": "Any"
+    },
+    {
+      "double_period": false,
+      "name": "BTC",
+      "time_preference": "Any"
+    },
+    {
+      "double_period": false,
+      "name": "AGRIC",
+      "time_preference": "Any"
+    },
+    {
+      "double_period": false,
+      "name": "HE",
+      "time_preference": "Any"
+    },
+    {
+      "double_period": false,
+      "name": "BTECH",
+      "time_preference": "Any"
+    },
+    {
+      "double_period": false,
+      "name": "ENG",
+      "time_preference": "Any"
+    },
+    {
+      "double_period": false,
+      "name": "FMATH",
+      "time_preference": "Any"
+    },
+    {
+      "double_period": false,
+      "name": "GEO",
+      "time_preference": "Any"
+    },
+    {
+      "double_period": false,
+      "name": "LIT",
+      "time_preference": "Any"
+    },
+    {
+      "double_period": false,
+      "name": "COMM",
+      "time_preference": "Any"
+    },
+    {
+      "double_period": false,
+      "name": "CRS",
+      "time_preference": "Any"
+    }
+  ],
+  "teachers": [
+    {
+      "id": "T01",
+      "name": "TERDOO MNAAN",
+      "unavailable": {
+        "Friday": [
+          1,
+          4,
+          5,
+          8
+        ],
+        "Monday": [],
+        "Tuesday": [
+          8,
+          7
+        ],
+        "Wednesday": [
+          5
+        ],
+        "Thursday": [
+          6,
+          7,
+          8
+        ]
+      }
+    },
+    {
+      "id": "T02",
+      "name": "ABIGAIL SOLOMON",
+      "unavailable": {
+        "Monday": [
+          3,
+          4,
+          5
+        ]
+      }
+    },
+    {
+      "id": "T03",
+      "name": "KOBE VALIANT",
+      "unavailable": {}
+    },
+    {
+      "id": "T04",
+      "name": "SIMEON K",
+      "unavailable": {}
+    },
+    {
+      "id": "T05",
+      "name": "TEACHER 5",
+      "unavailable": {}
+    },
+    {
+      "id": "T06",
+      "name": "TEACHER 6",
+      "unavailable": {}
+    },
+    {
+      "id": "T07",
+      "name": "TEACHER 7",
+      "unavailable": {}
+    },
+    {
+      "id": "T08",
+      "name": "TEACHER 8",
+      "unavailable": {}
+    },
+    {
+      "id": "T09",
+      "name": "TEACHER 9",
+      "unavailable": {}
+    },
+    {
+      "id": "T10",
+      "name": "TEACHER 10",
+      "unavailable": {}
+    }
+  ]
+}

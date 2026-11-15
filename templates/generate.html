@@ -1,0 +1,280 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+  <h2>▶ Generate Timetable</h2>
+  <p>Upload your assignments CSV to build a clash-free timetable and download the Excel file.</p>
+</div>
+
+<!-- ── Readiness check ─────────────────────────────────────────────────── -->
+<div class="card readiness-card">
+  <h3>Setup Checklist</h3>
+  <ul class="readiness-list">
+    <li class="{{ 'ok' if settings.classes else 'warn' }}">
+      <span class="ri-icon">{{ '✓' if settings.classes else '!' }}</span>
+      Classes defined
+      <span class="ri-count">({{ settings.classes | length }} class{{ 'es' if settings.classes | length != 1 else '' }})</span>
+      {% if not settings.classes %}
+        <a href="/settings#classes" class="ri-fix">→ Add classes</a>
+      {% endif %}
+    </li>
+    <li class="{{ 'ok' if settings.subjects else 'warn' }}">
+      <span class="ri-icon">{{ '✓' if settings.subjects else '!' }}</span>
+      Subjects defined
+      <span class="ri-count">({{ settings.subjects | length }})</span>
+      {% if not settings.subjects %}
+        <a href="/settings#subjects" class="ri-fix">→ Add subjects</a>
+      {% endif %}
+    </li>
+    <li class="{{ 'ok' if settings.teachers else 'warn' }}">
+      <span class="ri-icon">{{ '✓' if settings.teachers else '!' }}</span>
+      Teachers defined
+      <span class="ri-count">({{ settings.teachers | length }})</span>
+      {% if not settings.teachers %}
+        <a href="/settings#teachers" class="ri-fix">→ Add teachers</a>
+      {% endif %}
+    </li>
+    <li class="ok">
+      <span class="ri-icon">✓</span>
+      {{ settings.periods.count }} periods/day ·
+      {{ settings.general.days | length }}-day week ·
+      {{ settings.general.school_name }}
+    </li>
+  </ul>
+</div>
+
+<!-- ── Upload form ─────────────────────────────────────────────────────── -->
+<div class="card upload-card">
+  <h3>Upload Assignments CSV</h3>
+
+  <div class="drop-zone" id="drop-zone">
+    <div class="drop-icon">📂</div>
+    <p class="drop-text">Drag & drop your CSV here, or <label for="csv-input" class="drop-link">browse</label></p>
+    <p class="drop-hint">teacher_id · subject · class · arm · periods_per_week · …</p>
+    <input type="file" id="csv-input" accept=".csv, .xlsx" style="display:none">
+  </div>
+
+  <div class="file-selected" id="file-selected" style="display:none">
+    <span class="file-icon">📄</span>
+    <span id="file-name"></span>
+    <button class="btn-icon" onclick="clearFile()" title="Remove">✕</button>
+  </div>
+
+  <div class="upload-actions">
+    <button class="btn btn-primary btn-generate" id="generate-btn" onclick="runGenerate()" disabled>
+      ▶ Generate Timetable
+    </button>
+    <a href="/static/sample_assignments.csv" class="btn btn-outline" download>⬇ Sample CSV</a>
+  </div>
+</div>
+
+<!-- ── Progress / Status ───────────────────────────────────────────────── -->
+<div class="card status-card" id="status-card" style="display:none">
+  <div class="status-bar-wrap">
+    <div class="status-bar" id="status-bar"></div>
+  </div>
+  <p class="status-msg" id="status-msg">Parsing CSV…</p>
+</div>
+
+<!-- ── Error panel ─────────────────────────────────────────────────────── -->
+<div class="card error-card" id="error-card" style="display:none">
+  <h3>⚠ Issues Found</h3>
+  <ul id="error-list" class="error-list"></ul>
+  <p class="hint">Fix the errors above in your CSV and re-upload.</p>
+</div>
+
+<!-- ── Success / Download ──────────────────────────────────────────────── -->
+<div class="card success-card" id="success-card" style="display:none">
+  <div class="success-icon">✅</div>
+  <h3>Timetable Generated!</h3>
+  <p id="success-summary"></p>
+  <a class="btn btn-primary" id="download-btn" href="#">⬇ Download Excel</a>
+  <button class="btn btn-outline" onclick="resetForm()" style="margin-left:1rem">Generate Another</button>
+
+  <!-- ── Preview ──────────────────────────────────────────────────────── -->
+  <div class="preview-section" id="preview-section">
+    <h4>Preview</h4>
+    <div class="preview-tabs" id="preview-tabs"></div>
+    <div class="preview-table-wrap">
+      <table class="preview-table" id="preview-table"></table>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+{% block scripts %}
+<script>
+const SETTINGS = {{ settings | tojson }};
+const days     = SETTINGS.general.days;
+const periods  = SETTINGS.periods;
+let selectedFile = null;
+let previewData  = null;
+
+// ── Drop zone ───────────────────────────────────────────────────────────────
+const dropZone  = document.getElementById('drop-zone');
+const fileInput = document.getElementById('csv-input');
+
+dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+dropZone.addEventListener('drop', e => {
+  e.preventDefault();
+  dropZone.classList.remove('drag-over');
+  const file = e.dataTransfer.files[0];
+  if (file) setFile(file);
+});
+fileInput.addEventListener('change', () => { if (fileInput.files[0]) setFile(fileInput.files[0]); });
+dropZone.addEventListener('click', () => fileInput.click());
+
+function setFile(file) {
+  selectedFile = file;
+  document.getElementById('file-name').textContent = file.name;
+  document.getElementById('file-selected').style.display = '';
+  document.getElementById('drop-zone').style.display = 'none';
+  document.getElementById('generate-btn').disabled = false;
+  hideResults();
+}
+
+function clearFile() {
+  selectedFile = null;
+  fileInput.value = '';
+  document.getElementById('file-selected').style.display = 'none';
+  document.getElementById('drop-zone').style.display = '';
+  document.getElementById('generate-btn').disabled = true;
+  hideResults();
+}
+
+function hideResults() {
+  ['status-card','error-card','success-card'].forEach(id =>
+    document.getElementById(id).style.display = 'none');
+}
+
+function resetForm() {
+  clearFile();
+}
+
+// ── Generate ────────────────────────────────────────────────────────────────
+async function runGenerate() {
+  if (!selectedFile) return;
+
+  hideResults();
+  setStatus('Uploading and parsing CSV…', 20);
+
+  const form = new FormData();
+  form.append('csv_file', selectedFile);
+
+  let resp, data;
+  try {
+    resp = await fetch('/generate', { method: 'POST', body: form });
+    data = await resp.json();
+  } catch (err) {
+    showError([`Network error: ${err.message}`]);
+    return;
+  }
+
+  if (!data.ok) {
+    const details = data.details || [data.error];
+    const msgs = Array.isArray(details)
+      ? details.map(d => typeof d === 'string' ? d : (d.reason || JSON.stringify(d)))
+      : [String(details)];
+    showError(msgs);
+    return;
+  }
+
+  setStatus('Building timetable…', 70);
+  await new Promise(r => setTimeout(r, 300));
+  setStatus('Formatting Excel…', 90);
+  await new Promise(r => setTimeout(r, 200));
+
+  previewData = data.preview;
+  showSuccess(data.file, previewData);
+}
+
+function setStatus(msg, pct) {
+  document.getElementById('status-card').style.display = '';
+  document.getElementById('status-msg').textContent = msg;
+  document.getElementById('status-bar').style.width = pct + '%';
+}
+
+function showError(msgs) {
+  document.getElementById('status-card').style.display = 'none';
+  const card = document.getElementById('error-card');
+  const list = document.getElementById('error-list');
+  card.style.display = '';
+  list.innerHTML = msgs.map(m => `<li>${escHtml(m)}</li>`).join('');
+}
+
+function showSuccess(filePath, timetable) {
+  document.getElementById('status-card').style.display = 'none';
+  document.getElementById('success-card').style.display = '';
+
+  const classArms = Object.keys(timetable).sort();
+  let totalSlots = 0;
+  classArms.forEach(ca => {
+    Object.values(timetable[ca]).forEach(dayData =>
+      totalSlots += Object.keys(dayData).length);
+  });
+
+  document.getElementById('success-summary').textContent =
+    `${classArms.length} class-arm${classArms.length !== 1 ? 's' : ''} · ` +
+    `${totalSlots} periods scheduled · ${days.length}-day week`;
+
+  document.getElementById('download-btn').href = '/download/' + filePath;
+
+  renderPreview(timetable, classArms[0]);
+}
+
+// ── Preview table ───────────────────────────────────────────────────────────
+function renderPreview(timetable, selectedCA) {
+  const tabsEl = document.getElementById('preview-tabs');
+  const classArms = Object.keys(timetable).sort();
+
+  tabsEl.innerHTML = classArms.map(ca =>
+    `<button class="ptab ${ca===selectedCA?'active':''}" onclick="renderPreview(previewData,'${ca}')">${ca}</button>`
+  ).join('');
+
+  const table = document.getElementById('preview-table');
+  const n = periods.count;
+  const labels = periods.labels || [];
+  const breakAfter = new Set(periods.break_after || []);
+
+  // Header
+  let html = '<thead><tr><th>Period</th>' +
+    days.map(d => `<th>${d}</th>`).join('') + '</tr></thead><tbody>';
+
+  const caData = timetable[selectedCA] || {};
+
+  for (let p = 1; p <= n; p++) {
+    const label = labels[p-1] || `Period ${p}`;
+    const isMorning = p <= SETTINGS.general.morning_cutoff_period;
+    const rowClass = isMorning ? 'row-morning' : 'row-afternoon';
+
+    html += `<tr class="${rowClass}"><td class="period-lbl">${label}</td>`;
+    days.forEach(day => {
+      const entry = (caData[day] || {})[p];
+      if (entry && entry.continuation) {
+        html += `<td class="cell-double-cont">↕</td>`;
+      } else if (entry) {
+        const note = entry.double ? ' <span class="badge-double">×2</span>' : '';
+        html += `<td class="${entry.double ? 'cell-double' : 'cell-full'}">
+          <span class="cell-subj">${escHtml(entry.subject)}</span>${note}<br>
+          <span class="cell-teacher">${escHtml(entry.teacher_id)}</span>
+        </td>`;
+      } else {
+        html += `<td class="cell-empty"></td>`;
+      }
+    });
+    html += '</tr>';
+
+    if (breakAfter.has(p)) {
+      html += `<tr class="row-break"><td colspan="${days.length+1}">— BREAK —</td></tr>`;
+    }
+  }
+
+  html += '</tbody>';
+  table.innerHTML = html;
+}
+
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+</script>
+{% endblock %}

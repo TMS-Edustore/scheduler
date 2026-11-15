@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="hero">
+  <h1>School Timetable Generator</h1>
+  <p>Automatically build a clash-free weekly timetable for all classes and arms.</p>
+  <div class="hero-steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <strong>Configure Settings</strong>
+      <p>Define your classes, arms, periods, teachers, and rules.</p>
+      <a href="/settings" class="btn btn-secondary">Open Settings →</a>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <strong>Upload Assignments CSV</strong>
+      <p>Upload a CSV mapping teachers to subjects and classes.</p>
+      <a href="/generate" class="btn btn-secondary">Go to Generate →</a>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <strong>Download Excel</strong>
+      <p>Get a fully formatted Excel timetable — one sheet per class.</p>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:2rem;">
+    <h3>CSV Format Reference</h3>
+    <p>Your assignments CSV should have these columns (order doesn't matter):</p>
+    <table class="ref-table">
+      <tr><th>Column</th><th>Required</th><th>Example</th><th>Notes</th></tr>
+      <tr><td>teacher_id</td><td>One of these</td><td>T01</td><td>Must match a Teacher ID in Settings</td></tr>
+      <tr><td>teacher_name</td><td>or this</td><td>Mr Ade</td><td>Must match a Teacher Name in Settings</td></tr>
+      <tr><td>subject</td><td>✓</td><td>Mathematics</td><td>Should match a Subject in Settings</td></tr>
+      <tr><td>class</td><td>✓</td><td>JSS1</td><td>Must match a Class in Settings</td></tr>
+      <tr><td>arm</td><td></td><td>A,B</td><td>Comma-separated; blank = all arms</td></tr>
+      <tr><td>periods_per_week</td><td></td><td>4</td><td>Defaults to 1</td></tr>
+      <tr><td>double_period</td><td></td><td>yes</td><td>yes/no — overrides subject default</td></tr>
+      <tr><td>time_preference</td><td></td><td>Morning</td><td>Morning/Afternoon/Any — overrides subject default</td></tr>
+    </table>
+    <a href="/static/sample_assignments.csv" class="btn btn-outline" download>⬇ Download Sample CSV</a>
+  </div>
+</div>
+{% endblock %}
